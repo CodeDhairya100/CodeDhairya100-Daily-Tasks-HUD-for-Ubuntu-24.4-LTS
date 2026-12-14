@@ -65,3 +65,105 @@ An offline-first, native productivity HUD for **Ubuntu 24.04 LTS (GNOME 46 / Way
 │  SQLite Database (~/.local/share/ubuntu-hud/hud.db)      │
 │  + Automated Daily Snapshots (backups/)                  │
 └──────────────────────────────────────────────────────────┘
+```
+
+## Deployment & Installation Guide
+
+### 1. Prerequisites
+Install the required GNOME and Python bindings (most are preinstalled on Ubuntu 24.04 LTS):
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-gi gir1.2-glib-2.0 libglib2.0-bin git
+```
+
+### 2. Clone the Repository
+```bash
+git clone [https://github.com/CodeDhairya100/CodeDhairya100-Daily-Tasks-HUD-for-Ubuntu-24.4-LTS.git](https://github.com/CodeDhairya100/CodeDhairya100-Daily-Tasks-HUD-for-Ubuntu-24.4-LTS.git)
+cd CodeDhairya100-Daily-Tasks-HUD-for-Ubuntu-24.4-LTS
+```
+
+### 3. Deploy Daemon, Extension & Service
+Copy the Python daemon, install the GNOME Shell extension, compile its GSettings schema, and enable the `systemd --user` service:
+
+```bash
+# 1. Install the Python daemon
+mkdir -p ~/.local/share/ubuntu-hud/app
+cp -r hudd packaging ~/.local/share/ubuntu-hud/app/
+
+# 2. Install the GNOME Shell extension and compile its GSettings schema
+EXT_DIR="$HOME/.local/share/gnome-shell/extensions/ubuntu-hud@codedhairya100"
+mkdir -p "$EXT_DIR"
+cp -r extension/* "$EXT_DIR/"
+glib-compile-schemas "$EXT_DIR/schemas"
+
+# 3. Install and start the systemd user daemon
+mkdir -p ~/.config/systemd/user
+cp systemd/ubuntu-hud.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now ubuntu-hud.service
+```
+
+### 4. Activate the GNOME Shell Extension
+On **Ubuntu 24.04 (Wayland)**, GNOME Shell discovers newly installed extensions after starting a fresh desktop session:
+
+1. **Log out** of Ubuntu and **log back in**.
+2. Enable the extension:
+   ```bash
+   gnome-extensions enable ubuntu-hud@codedhairya100
+   ```
+
+### 5. Verify Deployment
+```bash
+# Check daemon status (should show: active (running))
+systemctl --user status ubuntu-hud.service --no-pager
+
+# Check extension status (should show: State: ACTIVE or ENABLED)
+gnome-extensions info ubuntu-hud@codedhairya100
+```
+
+---
+
+## Keyboard Shortcuts & Quick Usage
+
+- **Quick Add Task:** Trigger via the `quick-add` shortcut or click **`＋ Add task`** in the HUD / top-bar menu.
+- **Toggle Floating Widget:** Trigger via `toggle-widget` or the top-bar menu switch.
+- **Toggle Watermark Overlay:** Trigger via `toggle-overlay` or the top-bar menu switch.
+- **Drop Tasks for Tomorrow:** Click **`Drop Tasks for Tomorrow`** in the expanded HUD footer or the top-bar menu to add next-day tasks, pull items from your backlog, or remove unwanted backlog items.
+
+---
+
+## Troubleshooting
+
+- **Daemon not running in top bar:**
+  ```bash
+  journalctl --user -u ubuntu-hud.service -n 30 --no-pager
+  ```
+- **Extension fails to load:**
+  ```bash
+  journalctl -b /usr/bin/gnome-shell --no-pager | grep -i ubuntu-hud
+  ```
+- **Test changes safely without logging out (nested Wayland session):**
+  ```bash
+  dbus-run-session -- gnome-shell --nested --wayland
+  ```
+
+---
+
+## Uninstall
+
+```bash
+gnome-extensions disable ubuntu-hud@codedhairya100 || true
+systemctl --user disable --now ubuntu-hud.service || true
+rm -rf ~/.local/share/gnome-shell/extensions/ubuntu-hud@codedhairya100
+rm -f ~/.config/systemd/user/ubuntu-hud.service
+systemctl --user daemon-reload
+rm -rf ~/.local/share/ubuntu-hud/app
+```
+*(Your local task database at `~/.local/share/ubuntu-hud/hud.db` is preserved. Delete `~/.local/share/ubuntu-hud` if you also want to erase all task history.)*
+
+---
+
+## Author & License
+
+Made by **[CodeDhairya100](https://github.com/CodeDhairya100)** · Licensed under the [MIT License](LICENSE).
