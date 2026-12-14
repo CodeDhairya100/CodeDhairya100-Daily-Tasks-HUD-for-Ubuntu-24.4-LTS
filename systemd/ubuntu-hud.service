@@ -1,0 +1,14 @@
+[Unit]
+Description=Ubuntu HUD daemon (task storage, rollover, D-Bus API)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=%h/.local/share/ubuntu-hud/app
+ExecStart=/usr/bin/python3 -m hudd.main
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

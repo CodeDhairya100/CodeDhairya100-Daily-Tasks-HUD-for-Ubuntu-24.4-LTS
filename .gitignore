@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.db
+*.db-wal
+*.db-shm
+*.corrupt-*
+backups/
+gschemas.compiled
+.vscode/
+.idea/
+.DS_Store
+*~
