@@ -1,4 +1,3 @@
-cat << 'EOF' > ~/ubuntu-hud/README.md
 # Ubuntu HUD — Offline Daily Tasks & Productivity Widget
 
 An offline-first, native productivity HUD for **Ubuntu 24.04 LTS (GNOME 46 / Wayland)**. Built with a decoupled **3-tier Linux desktop architecture**: a persistent Python 3 background daemon (`hudd`) backed by SQLite (WAL mode), an event-driven **Session D-Bus** IPC bridge, and a thin, native **GNOME Shell extension** written in GJS.
